@@ -1,0 +1,22 @@
+{
+  "name": "dex-touch-kotlin",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Native Kotlin Android viewer and touchscreen controller for Samsung DeX.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "bash scripts/lint.sh",
+    "lint:fix": "bash scripts/lint.sh --format",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "bash scripts/test.sh",
+    "ci": "npm run format:check && npm run lint && npm test",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "prettier": "^3.9.8"
+  }
+}
