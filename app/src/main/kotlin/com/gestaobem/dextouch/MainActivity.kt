@@ -9,9 +9,9 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -29,9 +29,11 @@ class MainActivity : Activity() {
   private lateinit var video: SurfaceView
   private lateinit var touch: DexInputView
   private var session: DexSession? = null
+  private var sessionId: String? = null
   private var size: VideoSize? = null
   private var foreground = false
   private var waitingPermission = false
+  private lateinit var keyboard: DexKeyboardView
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -105,6 +107,13 @@ class MainActivity : Activity() {
     )
     root.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
     setContentView(root)
+    keyboard =
+      DexKeyboardView(this, { packet -> session?.send(packet) }) { hideKeyboard() }
+    keyboard.visibility = View.GONE
+    window.addContentView(
+      keyboard,
+      ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+    )
     frame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fit() }
     video.holder.addCallback(
       object : SurfaceHolder.Callback {
@@ -186,12 +195,15 @@ class MainActivity : Activity() {
         runOnUiThread {
           if (session === connection) {
             session = null
+            sessionId = null
             size = null
             status.text = message ?: "Conexão encerrada · Reconectar"
           }
+          stopSession(id)
         }
       })
     session = connection
+    sessionId = id
     connection.start()
   }
 
@@ -211,9 +223,16 @@ class MainActivity : Activity() {
 
   private fun disconnect() {
     val old = session
+    val id = sessionId
     session = null
+    sessionId = null
     size = null
     old?.stop()
+    if (id != null) stopSession(id)
+  }
+
+  private fun stopSession(id: String) {
+    runTermux(arrayOf("$ROOT/scripts/stop-session.sh", id))
   }
 
   private fun fit() {
@@ -233,12 +252,35 @@ class MainActivity : Activity() {
   }
 
   private fun showKeyboard() {
-    touch.requestFocus()
-    (
-      getSystemService(
-        INPUT_METHOD_SERVICE,
-      ) as InputMethodManager
-    ).showSoftInput(touch, InputMethodManager.SHOW_IMPLICIT)
+    keyboard.visibility = View.VISIBLE
+    setSystemBars(false)
+  }
+
+  private fun hideKeyboard() {
+    keyboard.visibility = View.GONE
+    setSystemBars(true)
+  }
+
+  private fun setSystemBars(visible: Boolean) {
+    window.decorView.systemUiVisibility =
+      if (visible) {
+        View.SYSTEM_UI_FLAG_VISIBLE
+      } else {
+        View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+          View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+          View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+          View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+          View.SYSTEM_UI_FLAG_FULLSCREEN or
+          View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+      }
+  }
+
+  override fun onBackPressed() {
+    if (keyboard.visibility == View.VISIBLE) {
+      hideKeyboard()
+    } else {
+      super.onBackPressed()
+    }
   }
 
   private fun openDex() {

@@ -1,14 +1,18 @@
 # DeX Touch
 
-<img src="docs/icon.png" alt="Ícone do DeX Touch" width="96" />
+<img src="docs/icon.png" alt="DeX Touch icon" width="96" />
 
-Aplicativo Kotlin nativo para visualizar e controlar a área de trabalho do Samsung DeX na tela do Galaxy S9+. Use as setas e botões da interface DeX por toque ou abra **Teclado** para digitar diretamente na janela remota.
+Native Kotlin app that mirrors and controls the Samsung DeX desktop on the Galaxy S9+ screen. Drive the DeX windows by touch, or open **Teclado** for a full-screen in-app keyboard that types straight into the remote desktop.
 
-O S9 precisa estar com o DeX ativo (por exemplo, conectado ao HY300). O botão **DeX** abre o seletor de conexão do sistema. Volte ao DeX Touch e use **Reconectar** se necessário. O vídeo é capturado do display virtual 2 por um servidor scrcpy 3.3.4 e decodificado por MediaCodec; o canal de controle injeta coordenadas, toques e texto nesse display. O Termux inicia o servidor via ADB local autorizado (`127.0.0.1:5555`). Não há transmissão para fora do aparelho.
+<img src="docs/screenshot.png" alt="DeX Touch full-screen keyboard" width="720" />
 
-## Instalação e desenvolvimento no Termux
+The keyboard fills the screen in landscape with letters, numbers, a symbols page, arrows, Tab, Esc, Enter and backspace, and it injects text and key events over the same control channel — the system keyboard is not involved.
 
-O aplicativo usa o projeto em `~/Projetos/produtos/dex-touch-kotlin` no Termux para iniciar o servidor local. Ative o ADB local do S9 e a opção `allow-external-apps` do Termux. Tenha Java, Kotlin, Node.js 22 ou superior, ADB, AAPT2, D8 e apksigner disponíveis.
+The S9 needs DeX active (for example, connected to the HY300). The **DeX** button opens the system connection picker. Return to DeX Touch and use **Reconectar** if needed. Video is captured from the DeX virtual display by a scrcpy 3.3.4 server and decoded with MediaCodec; the control channel injects coordinates, touches and text into that display. Termux starts the server through authorised local ADB (`127.0.0.1:5555`). Nothing leaves the device.
+
+## Install and develop on Termux
+
+The app uses the project at `~/Projetos/produtos/dex-touch-kotlin` in Termux to start the local server. Enable local ADB on the S9 and Termux's `allow-external-apps` option. Have Java, Kotlin, Node.js 22 or newer, ADB, AAPT2, D8 and apksigner available.
 
 ```sh
 mkdir -p ~/Projetos/produtos
@@ -20,6 +24,6 @@ bash scripts/build-apk.sh
 adb -s 127.0.0.1:5555 install -r build/dex-touch.apk
 ```
 
-Os scripts baixam o Android SDK stub, JUnit, ktlint e o servidor scrcpy 3.3.4 na pasta `.tools/`. O Husky roda Prettier, ktlint e os testes de unidade antes de cada commit. O GitHub Actions executa a mesma verificação e disponibiliza o APK de diagnóstico como artefato da execução.
+The scripts download the Android SDK stub, JUnit, ktlint and the scrcpy 3.3.4 server into `.tools/`. Husky runs Prettier, ktlint and the unit tests before every commit. GitHub Actions runs the same check and publishes the diagnostic APK as a workflow artifact.
 
-Servidor scrcpy de código aberto (Apache 2.0): https://github.com/Genymobile/scrcpy/releases/tag/v3.3.4.
+Open source scrcpy server (Apache 2.0): https://github.com/Genymobile/scrcpy/releases/tag/v3.3.4.

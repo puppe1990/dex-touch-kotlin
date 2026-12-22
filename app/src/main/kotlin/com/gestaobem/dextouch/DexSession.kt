@@ -5,6 +5,7 @@ import android.media.MediaFormat
 import android.view.Surface
 import java.io.BufferedInputStream
 import java.io.DataInputStream
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.Executors
@@ -122,7 +123,11 @@ class DexSession(
     } catch (failure: Exception) {
       if (!closed.get()) {
         android.util.Log.e("DexTouch", "Sessão encerrada", failure)
-        error = "Conexão interrompida · Reconectar"
+        error =
+          when {
+            failure is IOException || failure.message == null -> "Conexão interrompida · Reconectar"
+            else -> failure.message
+          }
       }
     } finally {
       stop()
